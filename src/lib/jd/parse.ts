@@ -299,6 +299,11 @@ function detectSeniority(title: string | null, meta?: Partial<JobMetadata>): str
   return match ? match[1].replace(/\b\w/g, (c) => c.toUpperCase()) : null;
 }
 
+/** Canonical skill terms mentioned in a requirement (used after a user edits the text). */
+export function deriveRequirementTerms(text: string): string[] {
+  return findSkills(text).map((hit) => hit.skill.name);
+}
+
 /** Parse a pasted job description into structured requirements. */
 export function parseJobDescription(rawText: string, meta?: Partial<JobMetadata>): JobRequirements {
   const normalized = normalizeText(rawText ?? "");

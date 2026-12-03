@@ -77,20 +77,30 @@ export type BulletRef = {
 export function allBullets(resume: Resume): BulletRef[] {
   const refs: BulletRef[] = [];
   for (const section of resume.sections) {
-    if (section.type === "experience" || section.type === "education" || section.type === "projects") {
-      for (const entry of section.entries) {
-        const entryTitle =
-          section.type === "experience"
-            ? [entry.role, entry.company].filter(Boolean).join(" — ")
-            : section.type === "education"
-              ? [entry.degree, entry.institution].filter(Boolean).join(" — ")
-              : entry.name;
-        for (const bullet of entry.bullets) {
-          refs.push({ bullet, section, entryId: entry.id, entryTitle });
+    switch (section.type) {
+      case "experience":
+        for (const entry of section.entries) {
+          const entryTitle = [entry.role, entry.company].filter(Boolean).join(" — ");
+          for (const bullet of entry.bullets) refs.push({ bullet, section, entryId: entry.id, entryTitle });
         }
-      }
-    } else if (section.type === "custom") {
-      for (const bullet of section.bullets) refs.push({ bullet, section });
+        break;
+      case "education":
+        for (const entry of section.entries) {
+          const entryTitle = [entry.degree, entry.institution].filter(Boolean).join(" — ");
+          for (const bullet of entry.bullets) refs.push({ bullet, section, entryId: entry.id, entryTitle });
+        }
+        break;
+      case "projects":
+        for (const entry of section.entries) {
+          const entryTitle = entry.name;
+          for (const bullet of entry.bullets) refs.push({ bullet, section, entryId: entry.id, entryTitle });
+        }
+        break;
+      case "custom":
+        for (const bullet of section.bullets) refs.push({ bullet, section });
+        break;
+      default:
+        break;
     }
   }
   return refs;

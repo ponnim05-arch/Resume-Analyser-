@@ -33,7 +33,8 @@ async function extractPdfText(bytes: Uint8Array): Promise<{ text: string; pages:
   const { extractText, getDocumentProxy } = await import("unpdf");
   const proxy = await getDocumentProxy(bytes.slice());
   const result = await extractText(proxy, { mergePages: true });
-  return { text: typeof result.text === "string" ? result.text : result.text.join("\n"), pages: proxy.numPages };
+  const text = Array.isArray(result.text) ? result.text.join("\n") : String(result.text ?? "");
+  return { text, pages: proxy.numPages };
 }
 
 async function extractDocxText(bytes: Uint8Array): Promise<string> {

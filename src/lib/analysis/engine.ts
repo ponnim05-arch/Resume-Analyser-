@@ -154,7 +154,6 @@ export function analyzeResume(resume: Resume, job: JobRequirements, options: Ana
     limitations.push("Text extraction may be incomplete. Verify the extracted content in the editor before relying on the score.");
   }
 
-  const band = scoreBand(totalScore);
   const modelMetadata: ModelMetadata = {
     scoringEngine: SCORING_ENGINE,
     provider: "heuristic",

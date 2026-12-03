@@ -198,7 +198,7 @@ export const ExportValidationSchema = z.object({
 export type ExportValidation = z.infer<typeof ExportValidationSchema>;
 
 export const AppConfigSchema = z.object({
-  mode: z.enum(["demo", "saas"]),
+  mode: z.enum(["setup", "saas"]),
   ai: z.object({
     enabled: z.boolean(),
     provider: z.string(),

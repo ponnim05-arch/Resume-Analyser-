@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo-600;
+  }
+}
+
+/* Resume preview: the single-column, ATS-friendly layout used for export preview. */
+.resume-preview {
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.35;
+  color: #111827;
+}
+
+.resume-preview h1 {
+  font-size: 18pt;
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
+}
+
+.resume-preview h2 {
+  font-size: 11.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #9ca3af;
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+}
+
+.resume-preview h3 {
+  font-size: 10.5pt;
+  font-weight: 700;
+  margin: 8px 0 2px;
+}
+
+.resume-preview ul {
+  list-style: disc;
+  margin: 2px 0 6px 18px;
+  padding: 0;
+}
+
+.resume-preview p {
+  margin: 2px 0;
+}

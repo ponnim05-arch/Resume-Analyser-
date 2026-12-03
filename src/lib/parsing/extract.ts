@@ -443,7 +443,7 @@ async function extractDocx(bytes: Uint8Array): Promise<ExtractionResult> {
           "p[style-name='Heading 3'] => h3:fresh",
           "p[style-name='Heading 4'] => h4:fresh",
         ],
-        convertImage: mammoth.images.imgElement(() => ({ src: "" })),
+        convertImage: mammoth.images.imgElement(async () => ({ src: "" })),
       },
     );
     const converted = htmlToLines(result.value);

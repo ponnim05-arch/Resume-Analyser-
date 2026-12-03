@@ -542,7 +542,7 @@ export function parseResumeLines(lines: SourceLine[]): StructureResult {
 
   // 1. Split into header + section blocks.
   const blocks: { heading: HeadingInfo; lines: SourceLine[] }[] = [];
-  let header: SourceLine[] = [];
+  const header: SourceLine[] = [];
   let current: { heading: HeadingInfo; lines: SourceLine[] } | null = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -640,7 +640,7 @@ export function parseResumeLines(lines: SourceLine[]): StructureResult {
 
   // 6. Nothing recognized: keep everything in one custom section.
   if (resume.sections.length === 0) {
-    const section = createSection("custom", "Resume Content");
+    const section = createSection("custom", "Resume Content") as Extract<Section, { type: "custom" }>;
     section.reviewNote = "No standard section headings were detected. Review and split the content into sections.";
     for (const line of lines) section.bullets.push(createBullet(line.text));
     resume.sections.push(section);

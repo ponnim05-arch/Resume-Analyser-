@@ -520,10 +520,54 @@ function matchEducationRequirement(requirement: Requirement, ctx: MatchingContex
   };
 }
 
+const FILLER_LINE =
+  /^(?:preferred|required|requirements|qualifications|responsibilities|skills|experience|education|benefits|perks|about (?:you|us|the role|the company)|what (?:you'?ll|we) (?:do|look for)|who you are|etc\.?|others?|miscellaneous|various|tbd|n\/?a|none|not applicable)\s*:?$/i;
+const GENERIC_DUTIES = /^(?:other|miscellaneous|various|additional|general)\s+(?:duties|tasks|responsibilities|projects)\b/i;
+
+/**
+ * Requirements that cannot be evaluated are marked "unclear" and excluded from
+ * the score rather than counted against the candidate.
+ */
+function unevaluatableReason(requirement: Requirement): string | null {
+  const text = requirement.text.trim();
+  const words = text.split(/\s+/).filter((word) => /[A-Za-z0-9]{2,}/.test(word));
+  if (text.length < 8 || words.length < 2) {
+    return "This line is too short to evaluate, so it is excluded from the score.";
+  }
+  if (FILLER_LINE.test(text) || /:\s*$/.test(text)) {
+    return "This looks like a heading rather than a requirement, so it is excluded from the score.";
+  }
+  if (GENERIC_DUTIES.test(text)) {
+    return "This line is too general to verify from a resume, so it is excluded from the score.";
+  }
+  const evaluableKind = requirement.kind === "skill" || requirement.kind === "qualification" || requirement.kind === "responsibility";
+  if (requirement.source === "auto" && requirement.confidence === "low" && requirement.terms.length === 0 && evaluableKind) {
+    return "This line reads like a description rather than a specific requirement, so it is excluded from the score. Review it manually.";
+  }
+  return null;
+}
+
 export function matchRequirements(ctx: MatchingContext): RequirementMatch[] {
   const matches: RequirementMatch[] = [];
   for (const requirement of ctx.job.requirements) {
     let result: TermResult;
+    const unevaluatable = unevaluatableReason(requirement);
+    if (unevaluatable) {
+      matches.push({
+        requirementId: requirement.id,
+        requirementText: requirement.text,
+        kind: requirement.kind,
+        required: requirement.required,
+        status: "unclear",
+        matchType: "none",
+        confidence: "low",
+        evidence: null,
+        jobSnippet: requirement.text,
+        matchedTerms: [],
+        explanation: unevaluatable,
+      });
+      continue;
+    }
     switch (requirement.kind) {
       case "responsibility":
         result = matchResponsibility(requirement, ctx.units);

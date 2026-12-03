@@ -37,7 +37,7 @@ const IRREGULAR_PAST: Record<string, string> = {
   catch: "caught", choos: "chose", driv: "drove", eat: "ate", fall: "fell", feel: "felt", forget: "forgot",
   hear: "heard", leav: "left", los: "lost", pay: "paid", read: "read", say: "said", sell: "sold", sit: "sat",
   speak: "spoke", stand: "stood", tell: "told", understand: "understood", cut: "cut", put: "put", set: "set",
-  analyz: "analyzed", analyz: "analysed", creat: "created", manag: "managed", develop: "developed",
+  analyz: "analyzed", creat: "created", manag: "managed", develop: "developed",
 };
 
 function gerundToPast(word: string): string {

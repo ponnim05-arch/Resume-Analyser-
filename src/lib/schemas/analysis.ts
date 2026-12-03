@@ -157,8 +157,8 @@ export const AnalysisSchema = z.object({
 });
 export type Analysis = z.infer<typeof AnalysisSchema>;
 
-export const SCORE_LABEL = "Estimated Job Match";
-export const SCORE_SUBTITLE = "ATS compatibility estimate";
+export const SCORE_LABEL = "Estimated ATS Compatibility";
+export const SCORE_SUBTITLE = "Job Match Score";
 
 export const CATEGORY_LABELS: Record<CategoryKey, string> = {
   skills: "Required skills & qualifications",

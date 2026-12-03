@@ -43,16 +43,20 @@ export function escapeRegExp(value: string): string {
 const BOUNDARY_BEFORE = "(?<![A-Za-z0-9_+#.\\-])";
 const BOUNDARY_AFTER = "(?![A-Za-z0-9_+#.\\-&])";
 
-/** Variants of a term that should all count as the same mention. */
-export function termVariants(term: string): string[] {
-  const base = normalizeText(term).trim().toLowerCase().replace(/\s+/g, " ");
+/**
+ * Variants of a term that should all count as the same mention. Case-sensitive
+ * matching keeps the term's original casing (e.g. "Power BI" stays "Power BI").
+ */
+export function termVariants(term: string, caseSensitive = false): string[] {
+  const base = normalizeText(term).trim().replace(/\s+/g, " ");
   if (!base) return [];
-  const variants = new Set<string>([base]);
-  if (base.includes("-")) variants.add(base.replace(/-/g, " "));
-  const stripped = base.replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, "");
-  if (stripped.length >= 4 && /[./\- ]/.test(base)) {
+  const canonical = caseSensitive ? base : base.toLowerCase();
+  const variants = new Set<string>([canonical]);
+  if (canonical.includes("-")) variants.add(canonical.replace(/-/g, " "));
+  const stripped = canonical.replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, "");
+  if (stripped.length >= 4 && /[./\- ]/.test(canonical)) {
     variants.add(stripped);
-    const spaced = base.replace(/[.\-/]+/g, " ").replace(/\s+/g, " ").trim();
+    const spaced = canonical.replace(/[.\-/]+/g, " ").replace(/\s+/g, " ").trim();
     if (spaced) variants.add(spaced);
   }
   return [...variants];
@@ -80,7 +84,7 @@ export function countTerm(text: string, term: string, options?: TermMatchOptions
   if (!text || !term) return 0;
   const normalized = normalizeText(text);
   let total = 0;
-  for (const variant of termVariants(term)) {
+  for (const variant of termVariants(term, options?.caseSensitive ?? false)) {
     const regex = compile(variant, options?.caseSensitive ?? false);
     regex.lastIndex = 0;
     const matches = normalized.match(regex);
@@ -98,7 +102,7 @@ export function indexOfTerm(text: string, term: string, options?: TermMatchOptio
   if (!text || !term) return -1;
   const normalized = normalizeText(text);
   let best = -1;
-  for (const variant of termVariants(term)) {
+  for (const variant of termVariants(term, options?.caseSensitive ?? false)) {
     const regex = compile(variant, options?.caseSensitive ?? false);
     regex.lastIndex = 0;
     const match = regex.exec(normalized);

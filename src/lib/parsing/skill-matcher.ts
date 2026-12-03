@@ -28,7 +28,9 @@ export function findSkill(text: string, skill: SkillDef, options?: MatchOptions)
     if (skill.strict) {
       const cs = countTerm(text, term, { caseSensitive: true });
       if (cs > 0) return { skill, term, caseSensitive: true, count: cs };
-      if (options?.isSkillsList) {
+      // Case-insensitive fallback: skills lists ("tableau") and unambiguous
+      // multi-word product names ("power bi") may be written in lower case.
+      if (options?.isSkillsList || term.includes(" ")) {
         const ci = countTerm(text, term);
         if (ci > 0) return { skill, term, caseSensitive: false, count: ci };
       }
